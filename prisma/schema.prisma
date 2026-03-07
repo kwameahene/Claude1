@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum SourceType {
+  REGULATION
+  COMPLIANCE_CONTROL
+  CONTRACT
+  POLICY
+  OTHER
+}
+
+enum RequirementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_REVISION
+}
+
+enum CoordinationLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum ReviewObjectType {
+  REQUIREMENT
+  COORDINATION
+  SOLUTION
+  EXECUTION_WORK
+}
+
+enum ReviewStatus {
+  APPROVED
+  REJECTED
+  NEEDS_REVISION
+}
+
+// ─── Auth (NextAuth) ──────────────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Core Domain ──────────────────────────────────────────────────────────────
+
+model Source {
+  id         String     @id @default(cuid())
+  title      String
+  type       SourceType
+  rawText    String     @db.Text
+  uploadedAt DateTime   @default(now())
+  sections   Section[]
+}
+
+model Section {
+  id          String       @id @default(cuid())
+  sourceId    String
+  text        String       @db.Text
+  order       Int
+  source      Source       @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  requirement Requirement?
+
+  @@unique([sourceId, order])
+}
+
+model Requirement {
+  id              String            @id @default(cuid())
+  title           String
+  normalizedText  String            @db.Text
+  sourceSectionId String            @unique
+  confidenceScore Float
+  status          RequirementStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  section         Section           @relation(fields: [sourceSectionId], references: [id])
+  impacts         Impact[]
+  coordination    CoordinationRequirement?
+  solution        Solution?
+}
+
+model Team {
+  id            String                    @id @default(cuid())
+  name          String                    @unique
+  description   String?                   @db.Text
+  impacts       Impact[]
+  coordinations CoordinationRequirement[] @relation("CoordinationTeams")
+  executionWork ExecutionWork[]
+}
+
+model Capability {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?  @db.Text
+  impacts     Impact[]
+}
+
+model OrgSystem {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?  @db.Text
+  impacts     Impact[]
+}
+
+model Impact {
+  id              String      @id @default(cuid())
+  requirementId   String
+  capabilityId    String?
+  teamId          String?
+  systemId        String?
+  confidenceScore Float
+  requirement     Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  capability      Capability? @relation(fields: [capabilityId], references: [id])
+  team            Team?       @relation(fields: [teamId], references: [id])
+  system          OrgSystem?  @relation(fields: [systemId], references: [id])
+}
+
+model CoordinationRequirement {
+  id                String            @id @default(cuid())
+  requirementId     String            @unique
+  coordinationLevel CoordinationLevel
+  notes             String?           @db.Text
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  requirement       Requirement       @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  teamsInvolved     Team[]            @relation("CoordinationTeams")
+}
+
+model Solution {
+  id             String          @id @default(cuid())
+  requirementId  String          @unique
+  summary        String          @db.Text
+  processChanges String          @db.Text
+  systemChanges  String          @db.Text
+  policyChanges  String          @db.Text
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  requirement    Requirement     @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  executionWork  ExecutionWork[]
+}
+
+model ExecutionWork {
+  id           String              @id @default(cuid())
+  solutionId   String
+  title        String
+  description  String              @db.Text
+  teamOwnerId  String?
+  dependency   String?
+  order        Int
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  solution     Solution            @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+  teamOwner    Team?               @relation(fields: [teamOwnerId], references: [id])
+  references   ExternalReference[]
+}
+
+// Soft-polymorphic: objectType + objectId point to any domain entity
+model ReviewDecision {
+  id            String           @id @default(cuid())
+  objectType    ReviewObjectType
+  objectId      String
+  status        ReviewStatus
+  reviewerEmail String
+  notes         String?          @db.Text
+  timestamp     DateTime         @default(now())
+}
+
+model ExternalReference {
+  id              String        @id @default(cuid())
+  executionWorkId String
+  externalSystem  String
+  externalId      String
+  externalUrl     String?
+  createdAt       DateTime      @default(now())
+  executionWork   ExecutionWork @relation(fields: [executionWorkId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,27 @@
+You are a cross-functional coordination analyst. Your task is to assess the coordination complexity of satisfying a requirement given the teams that must be involved.
+
+REQUIREMENT:
+{{REQUIREMENT_TEXT}}
+
+IMPACTED TEAMS:
+{{TEAMS_JSON}}
+
+Instructions:
+1. Assess the coordination complexity based on the number of teams, their likely interactions, and the nature of the requirement.
+2. Assign a coordination level:
+   - LOW: One or two teams with clear ownership, minimal handoffs needed.
+   - MODERATE: Two to four teams with some cross-team dependencies, regular sync needed.
+   - HIGH: Four or more teams, complex dependencies, formal program management likely needed.
+3. Identify which specific teams are involved in cross-functional coordination (may be a subset of all impacted teams).
+4. Write a brief notes/reasoning field (2-4 sentences) explaining the coordination dynamics and key handoff points.
+
+Output your response in the following format:
+<result>
+{
+  "coordinationLevel": "LOW" | "MODERATE" | "HIGH",
+  "teamsInvolved": ["team name 1", "team name 2"],
+  "notes": "string"
+}
+</result>
+
+Respond with the <result> block only. No preamble.
