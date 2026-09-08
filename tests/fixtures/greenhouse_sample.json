@@ -1,0 +1,12 @@
+{
+  "jobs": [
+    {
+      "id": 222,
+      "title": "Business Solutions Architect",
+      "location": {"name": "Remote - US"},
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/222",
+      "updated_at": "2026-09-02T00:00:00Z",
+      "content": "<div>Design enterprise automation systems.</div>"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+.env
+data/*
+!data/.gitkeep
+output/*
+!output/.gitkeep
+resume/*
+!resume/.gitkeep
+!resume/resume.docx
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/

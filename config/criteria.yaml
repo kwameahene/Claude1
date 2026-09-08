@@ -1,0 +1,60 @@
+# Job search criteria. Edit this file to tune what the daily digest surfaces.
+
+profile:
+  resume_path: "resume/resume.docx"
+
+criteria:
+  titles:
+    - "AI Transformation"
+    - "Business Solutions Architect"
+    - "Agentic"
+    - "Automation Consultant"
+    - "Digital Transformation"
+  exclude_titles:
+    - "Intern"
+  min_salary: 150000
+  salary_currency: "USD"
+  locations:
+    - "Remote"
+    - "Alameda, CA"
+    - "San Francisco Bay Area"
+  remote_only: false
+  companies_exclude: []
+  # Soft signal fed to the LLM fit-scorer, not a hard filter.
+  keywords_boost:
+    - "agentic workflows"
+    - "human-in-the-loop"
+    - "enterprise automation"
+
+sources:
+  greenhouse:
+    enabled: true
+    # Greenhouse job-board tokens, e.g. the "stripe" in boards.greenhouse.io/stripe
+    companies: []
+  lever:
+    enabled: false
+    companies: []
+  ashby:
+    enabled: false
+    companies: []
+  remoteok:
+    enabled: true
+  remotive:
+    enabled: true
+    categories: []
+  adzuna:
+    enabled: false
+    what: "business solutions architect"
+    where: "remote"
+    country: "us"
+  usajobs:
+    enabled: false
+    keyword: "digital transformation"
+
+digest:
+  max_jobs: 25
+  min_fit_score: 60
+
+llm:
+  model: "claude-sonnet-5"
+  batch_size: 8
